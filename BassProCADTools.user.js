@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         BassProCADTools
 // @namespace    https://tampermonkey.net/
-// @version      1.2
+// @version      1.3
 // @description  Adds search, SKU copy, and product info copy tools on basspro.ca
 // @match        https://www.basspro.ca/*
 // @grant        none
 // @run-at       document-end
+// @require      https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js
 // ==/UserScript==
 
 (function () {
@@ -59,6 +60,30 @@ function inject() {
     };
 
     article.appendChild(copyDiv);
+
+    /* ==========================
+       BARCODE
+       ========================== */
+
+     if (!document.getElementById('barcode') && bpssku !== 'N/A') {
+        let div = document.createElement('div');
+        div.id = "barcodeDiv";
+
+        let svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.id = 'barcode';
+        div.appendChild(svg);
+        article.appendChild(div);
+
+        // Call JsBarcode to render the SKU
+        JsBarcode("#barcode", bpssku, {
+            format: "CODE128",
+            width: 1.5,
+            height: 22,
+            margin: 0,
+            marginLeft: 10,
+            displayValue: false // Hide text since SKU is already on page
+        });
+    }
 
     /* ==========================
        PRODUCT NAME
